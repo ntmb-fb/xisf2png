@@ -78,9 +78,9 @@ fn desktop_entry(exe: &std::path::Path) -> Result<String, String> {
 // ---------------------------------------------------------------------------
 #[cfg(windows)]
 mod imp {
-    use super::{exe_path, Outcome, EXTENSIONS};
-    use winreg::enums::{HKEY_CURRENT_USER, KEY_READ};
+    use super::{EXTENSIONS, Outcome, exe_path};
     use winreg::RegKey;
+    use winreg::enums::{HKEY_CURRENT_USER, KEY_READ};
 
     const VERB: &str = "xisf2png";
     const LABEL: &str = "Convert to PNG with xisf2png";
@@ -114,7 +114,7 @@ mod imp {
                 return Outcome {
                     ok: false,
                     message: e,
-                }
+                };
             }
         };
         let command = format!("\"{exe}\" \"%1\"");
@@ -170,7 +170,7 @@ mod imp {
 // ---------------------------------------------------------------------------
 #[cfg(all(unix, not(target_os = "macos")))]
 mod imp {
-    use super::{desktop_entry, exe_path, Outcome};
+    use super::{Outcome, desktop_entry, exe_path};
     use std::path::{Path, PathBuf};
     use std::process::Command;
 
@@ -221,7 +221,7 @@ mod imp {
                 return Outcome {
                     ok: false,
                     message: e,
-                }
+                };
             }
         };
         let exe = match exe_path() {
@@ -230,7 +230,7 @@ mod imp {
                 return Outcome {
                     ok: false,
                     message: e,
-                }
+                };
             }
         };
         let desktop = match desktop_entry(&exe) {
@@ -239,7 +239,7 @@ mod imp {
                 return Outcome {
                     ok: false,
                     message: e,
-                }
+                };
             }
         };
         let mime = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
@@ -289,7 +289,7 @@ mod imp {
                 return Outcome {
                     ok: false,
                     message: e,
-                }
+                };
             }
         };
         for p in [desktop_file(&home), mime_file(&home), icon_file(&home)] {
@@ -340,7 +340,7 @@ mod imp {
                             From Terminal: open -a xisf2png --args <files>";
 }
 
-pub use imp::{install, is_installed, uninstall, HINT, INSTALL_LABEL, UNINSTALL_LABEL};
+pub use imp::{HINT, INSTALL_LABEL, UNINSTALL_LABEL, install, is_installed, uninstall};
 
 /// Whether this platform has something to install.
 pub fn supported() -> bool {

@@ -83,16 +83,13 @@ fn bytes_to_path(bytes: &[u8]) -> Option<PathBuf> {
 // ---------------------------------------------------------------------------
 #[cfg(unix)]
 mod imp {
-    use super::{decode_handoff, encode_handoff, Claim, ACK, IO_TIMEOUT};
+    use super::{ACK, Claim, IO_TIMEOUT, decode_handoff, encode_handoff};
     use std::io::{Read, Write};
     use std::net::Shutdown;
     use std::os::unix::fs::DirBuilderExt;
     use std::os::unix::net::{UnixListener, UnixStream};
     use std::path::{Path, PathBuf};
-    use std::sync::mpsc::Sender;
     use std::time::Duration;
-
-    use eframe::egui;
 
     pub struct Listener {
         inner: UnixListener,
@@ -188,7 +185,7 @@ mod imp {
         false
     }
 
-    pub fn serve(listener: Listener, tx: Sender<Vec<PathBuf>>, ctx: egui::Context) {
+    pub fn serve(listener: Listener, on_paths: impl Fn(Vec<PathBuf>) -> bool + Send + 'static) {
         std::thread::spawn(move || {
             for mut stream in listener.inner.incoming().flatten() {
                 let _ = stream.set_read_timeout(Some(IO_TIMEOUT));
@@ -197,11 +194,9 @@ mod imp {
                     continue;
                 };
                 let _ = stream.write_all(&[ACK]);
-                if !paths.is_empty() && tx.send(paths).is_err() {
+                if !on_paths(paths) {
                     break;
                 }
-                ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
-                ctx.request_repaint();
             }
             drop(listener);
         });
@@ -213,14 +208,11 @@ mod imp {
 // ---------------------------------------------------------------------------
 #[cfg(not(unix))]
 mod imp {
-    use super::{decode_handoff, encode_handoff, Claim, ACK, IO_TIMEOUT};
+    use super::{ACK, Claim, IO_TIMEOUT, decode_handoff, encode_handoff};
     use std::io::{Read, Write};
     use std::net::{Shutdown, TcpListener, TcpStream};
     use std::path::PathBuf;
-    use std::sync::mpsc::Sender;
     use std::time::Duration;
-
-    use eframe::egui;
 
     const PORT: u16 = 47811;
 
@@ -265,7 +257,7 @@ mod imp {
         false
     }
 
-    pub fn serve(listener: Listener, tx: Sender<Vec<PathBuf>>, ctx: egui::Context) {
+    pub fn serve(listener: Listener, on_paths: impl Fn(Vec<PathBuf>) -> bool + Send + 'static) {
         std::thread::spawn(move || {
             for mut stream in listener.incoming().flatten() {
                 let _ = stream.set_read_timeout(Some(IO_TIMEOUT));
@@ -274,17 +266,15 @@ mod imp {
                     continue;
                 };
                 let _ = stream.write_all(&[ACK]);
-                if !paths.is_empty() && tx.send(paths).is_err() {
+                if !on_paths(paths) {
                     break;
                 }
-                ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
-                ctx.request_repaint();
             }
         });
     }
 }
 
-pub use imp::{claim, serve, Listener};
+pub use imp::{Listener, claim, serve};
 
 /// Keep only paths from the command line that actually exist.
 pub fn paths_from_args() -> Vec<PathBuf> {

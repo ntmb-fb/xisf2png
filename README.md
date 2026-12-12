@@ -322,7 +322,7 @@ integration.
 
 | Crate       | Purpose                                     |
 | ----------- | -------------------------------------------- |
-| `eframe`    | GUI (egui, OpenGL via glow, Wayland/X11)    |
+| `iced`      | GUI (Iced, Wayland/X11, macOS, Windows)     |
 | `rfd`       | native folder / file dialogs                |
 
 The stamp font, DejaVu Sans Condensed Bold, is embedded in `astropng-core`;

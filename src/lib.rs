@@ -9,11 +9,11 @@
 //! that shared implementation.
 
 pub use astropng_core::{
-    collect_files, run, run_asking, AskName, FileStatus, Label, Options, Progress, Stamper, Summary,
+    AskName, FileStatus, Label, Options, Progress, Stamper, Summary, collect_files, run, run_asking,
 };
 
 /// Kept as `xisf2png::post` for the GUI, which needs the bundled font bytes
-/// directly (for egui's font registration) rather than through [`Stamper`].
+/// directly (for the GUI's font registration) rather than through [`Stamper`].
 pub mod post {
     pub use astropng_core::post::bundled_font_bytes;
 }

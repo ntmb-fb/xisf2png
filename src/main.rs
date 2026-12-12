@@ -50,87 +50,85 @@ where
         let raw = &args[i];
         let as_str = raw.to_str();
 
-        if !after_dashdash {
-            if let Some(a) = as_str {
-                match a {
-                    "--" => {
-                        after_dashdash = true;
-                        i += 1;
-                        continue;
-                    }
-                    "--recursive" | "-r" => {
-                        opts.recursive = true;
-                        i += 1;
-                        continue;
-                    }
-                    "--overwrite" => {
-                        opts.overwrite = true;
-                        i += 1;
-                        continue;
-                    }
-                    "--resize4k" | "-resize4k" => {
-                        opts.resize4k = true;
-                        i += 1;
-                        continue;
-                    }
-                    "--png-only" => {
-                        opts.png_only = true;
-                        i += 1;
-                        continue;
-                    }
-                    "--filename" | "--no-lookup" | "--offline" => {
-                        opts.lookup = false;
-                        i += 1;
-                        continue;
-                    }
-                    "--no-ask" => {
-                        ask = false;
-                        i += 1;
-                        continue;
-                    }
-                    "-j" | "--concurrency" => {
-                        i += 1;
-                        let val = args
-                            .get(i)
-                            .and_then(|s| s.to_str())
-                            .ok_or_else(|| "-j requires a positive integer".to_string())?;
-                        opts.concurrency = parse_positive_usize(val)?;
-                        i += 1;
-                        continue;
-                    }
-                    _ if a.starts_with("-j") => {
-                        opts.concurrency = parse_positive_usize(&a[2..])?;
-                        i += 1;
-                        continue;
-                    }
-                    _ if a.starts_with("--concurrency=") => {
-                        opts.concurrency = parse_positive_usize(&a["--concurrency=".len()..])?;
-                        i += 1;
-                        continue;
-                    }
-                    "--font" => {
-                        i += 1;
-                        match args.get(i) {
-                            Some(f) if !f.is_empty() => opts.font = Some(PathBuf::from(f)),
-                            _ => return Err("--font requires a path to a .ttf/.otf file".into()),
-                        }
-                        i += 1;
-                        continue;
-                    }
-                    _ if a.starts_with("--font=") => {
-                        let f = &a["--font=".len()..];
-                        if f.is_empty() {
-                            return Err("--font requires a path to a .ttf/.otf file".into());
-                        }
-                        opts.font = Some(PathBuf::from(f));
-                        i += 1;
-                        continue;
-                    }
-                    "--version" | "-V" => return Ok(Action::Version),
-                    "--help" | "-h" | "/?" => return Ok(Action::Help),
-                    _ if a.starts_with('-') => return Err(format!("Unknown option: {a}")),
-                    _ => {}
+        if !after_dashdash && let Some(a) = as_str {
+            match a {
+                "--" => {
+                    after_dashdash = true;
+                    i += 1;
+                    continue;
                 }
+                "--recursive" | "-r" => {
+                    opts.recursive = true;
+                    i += 1;
+                    continue;
+                }
+                "--overwrite" => {
+                    opts.overwrite = true;
+                    i += 1;
+                    continue;
+                }
+                "--resize4k" | "-resize4k" => {
+                    opts.resize4k = true;
+                    i += 1;
+                    continue;
+                }
+                "--png-only" => {
+                    opts.png_only = true;
+                    i += 1;
+                    continue;
+                }
+                "--filename" | "--no-lookup" | "--offline" => {
+                    opts.lookup = false;
+                    i += 1;
+                    continue;
+                }
+                "--no-ask" => {
+                    ask = false;
+                    i += 1;
+                    continue;
+                }
+                "-j" | "--concurrency" => {
+                    i += 1;
+                    let val = args
+                        .get(i)
+                        .and_then(|s| s.to_str())
+                        .ok_or_else(|| "-j requires a positive integer".to_string())?;
+                    opts.concurrency = parse_positive_usize(val)?;
+                    i += 1;
+                    continue;
+                }
+                _ if a.starts_with("-j") => {
+                    opts.concurrency = parse_positive_usize(&a[2..])?;
+                    i += 1;
+                    continue;
+                }
+                _ if a.starts_with("--concurrency=") => {
+                    opts.concurrency = parse_positive_usize(&a["--concurrency=".len()..])?;
+                    i += 1;
+                    continue;
+                }
+                "--font" => {
+                    i += 1;
+                    match args.get(i) {
+                        Some(f) if !f.is_empty() => opts.font = Some(PathBuf::from(f)),
+                        _ => return Err("--font requires a path to a .ttf/.otf file".into()),
+                    }
+                    i += 1;
+                    continue;
+                }
+                _ if a.starts_with("--font=") => {
+                    let f = &a["--font=".len()..];
+                    if f.is_empty() {
+                        return Err("--font requires a path to a .ttf/.otf file".into());
+                    }
+                    opts.font = Some(PathBuf::from(f));
+                    i += 1;
+                    continue;
+                }
+                "--version" | "-V" => return Ok(Action::Version),
+                "--help" | "-h" | "/?" => return Ok(Action::Help),
+                _ if a.starts_with('-') => return Err(format!("Unknown option: {a}")),
+                _ => {}
             }
         }
 

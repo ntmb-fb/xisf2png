@@ -1,7 +1,7 @@
 [package]
 name = "xisf2png"
-version = "0.9.3"
-edition = "2021"
+version = "0.10.0"
+edition = "2024"
 description = "Convert XISF and FITS astronomical images to PNG, 4K-resized and stamped with the object name"
 build = "build.rs"
 
@@ -19,11 +19,11 @@ required-features = ["gui"]
 
 [features]
 default = ["gui"]
-gui = ["dep:eframe", "dep:rfd", "dep:winreg"]
+gui = ["dep:iced", "dep:rfd", "dep:winreg"]
 
 [dependencies]
 astropng-core = { git = "https://github.com/ntmb-fb/astropng-core", tag = "v0.2.1" }
-eframe = { version = "0.36", default-features = false, features = ["glow", "default_fonts", "wayland", "x11"], optional = true }
+iced = { version = "0.14", optional = true, features = ["image", "tokio"] }
 rfd = { version = "0.17", default-features = false, features = ["xdg-portal", "pollster", "common-controls-v6"], optional = true }
 
 # Windows only: registry access for the Explorer context-menu entry (no
